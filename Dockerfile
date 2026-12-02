@@ -1,11 +1,9 @@
 # No "# syntax=docker/dockerfile:1" line: that pulls the Dockerfile frontend from
-# Docker Hub, which some build hosts can't reach. BuildKit's built-in frontend
-# handles everything used here (including RUN --mount).
+# Docker Hub separately; BuildKit's built-in frontend handles RUN --mount.
 #
-# The Node base image comes from ECR Public, AWS's mirror of Docker's official
-# images, for the same reason. Override with --build-arg NODE_IMAGE=node:24-bookworm-slim
-# (or set NODE_IMAGE for docker compose) to pull from Docker Hub instead.
-ARG NODE_IMAGE=public.ecr.aws/docker/library/node:24-bookworm-slim
+# Default base image is Docker Hub. Override if needed, e.g.
+# NODE_IMAGE=public.ecr.aws/docker/library/node:24-bookworm-slim
+ARG NODE_IMAGE=node:24-bookworm-slim
 
 # ---------------------------------------------------------------------------
 # deps: install all dependencies once (tsx is needed at runtime, so keep dev deps)

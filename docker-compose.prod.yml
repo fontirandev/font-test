@@ -6,6 +6,6 @@ services:
       context: .
       target: prod
       args:
-        NODE_IMAGE: ${NODE_IMAGE:-public.ecr.aws/docker/library/node:24-bookworm-slim}
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
     image: font-desk:prod
     restart: unless-stopped

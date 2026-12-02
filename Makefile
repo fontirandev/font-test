@@ -11,7 +11,7 @@ PROD  := docker compose -f docker-compose.yml -f docker-compose.prod.yml
 .PHONY: help up-local down-local restart-local build-local logs-local ps-local shell-local \
         typecheck-local test-local build-check-local npm-local \
         up-prod down-prod restart-prod build-prod logs-prod ps-prod shell-prod \
-        export-prod check clean
+        check clean
 
 # Default target
 help:
@@ -40,7 +40,6 @@ help:
 	@echo "  make down-prod         - Stop production container"
 	@echo "  make restart-prod      - Restart production container"
 	@echo "  make build-prod        - Rebuild and start production container"
-	@echo "  make export-prod       - Build image + write font-desk-prod.tar.gz for the server"
 	@echo "  make logs-prod         - Follow production logs"
 	@echo "  make ps-prod           - Show production service status"
 	@echo "  make shell-prod        - Shell into the production container"
@@ -134,19 +133,6 @@ build-prod:
 	@echo "🔨 Rebuilding production container..."
 	$(PROD) up -d --build
 	@echo "✅ Production container rebuilt! http://localhost:$(PORT)"
-
-# Build on a machine that can reach the registry, then load on the stage host
-# (stage often cannot pull public.ecr.aws / Docker Hub during docker build).
-export-prod:
-	@echo "🔨 Building font-desk:prod and packing font-desk-prod.tar.gz..."
-	$(PROD) build
-	@rm -rf dist
-	@cid=$$(docker create font-desk:prod); \
-		docker cp "$$cid:/app/dist" ./dist; \
-		docker rm "$$cid" >/dev/null
-	docker save font-desk:prod | gzip -1 > font-desk-prod.tar.gz
-	@echo "✅ Wrote font-desk-prod.tar.gz and ./dist (rsync dist/ server/ shared/ package.json to stage-lab/web/font-test/)"
-	@echo "   On server: docker load < font-desk-prod.tar.gz && docker compose up -d font-test"
 
 logs-prod:
 	@echo "📋 Viewing production logs (Ctrl+C to exit)..."
